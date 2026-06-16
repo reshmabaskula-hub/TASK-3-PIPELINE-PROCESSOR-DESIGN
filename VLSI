@@ -1,0 +1,109 @@
+Verilog Design Code
+module pipeline_processor(
+    input clk
+);
+
+reg [7:0] regfile [0:7];
+reg [7:0] memory [0:15];
+
+reg [1:0] IF_ID_opcode;
+reg [1:0] ID_EX_opcode;
+reg [1:0] EX_WB_opcode;
+
+reg [7:0] IF_ID_data1;
+reg [7:0] IF_ID_data2;
+
+reg [7:0] ID_EX_data1;
+reg [7:0] ID_EX_data2;
+
+reg [7:0] EX_WB_result;
+
+integer PC;
+
+always @(posedge clk)
+begin
+
+    case(PC)
+
+    0: begin
+        IF_ID_opcode <= 2'b00;
+        IF_ID_data1 <= 8'd10;
+        IF_ID_data2 <= 8'd5;
+    end
+
+    1: begin
+        IF_ID_opcode <= 2'b01;
+        IF_ID_data1 <= 8'd15;
+        IF_ID_data2 <= 8'd3;
+    end
+
+    2: begin
+        IF_ID_opcode <= 2'b10;
+        IF_ID_data1 <= 8'd12;
+        IF_ID_data2 <= 8'd10;
+    end
+
+    3: begin
+        IF_ID_opcode <= 2'b11;
+        IF_ID_data1 <= memory[0];
+        IF_ID_data2 <= 0;
+    end
+
+    endcase
+
+    PC <= PC + 1;
+
+    ID_EX_opcode <= IF_ID_opcode;
+    ID_EX_data1 <= IF_ID_data1;
+    ID_EX_data2 <= IF_ID_data2;
+
+    case(ID_EX_opcode)
+
+        2'b00:
+            EX_WB_result <= ID_EX_data1 + ID_EX_data2;
+
+        2'b01:
+            EX_WB_result <= ID_EX_data1 - ID_EX_data2;
+
+        2'b10:
+            EX_WB_result <= ID_EX_data1 & ID_EX_data2;
+
+        2'b11:
+            EX_WB_result <= ID_EX_data1;
+
+    endcase
+
+    EX_WB_opcode <= ID_EX_opcode;
+
+    regfile[0] <= EX_WB_result;
+
+end
+
+endmodule
+Testbench Code
+`timescale 1ns/1ps
+
+module pipeline_tb;
+
+reg clk;
+
+pipeline_processor uut(
+    .clk(clk)
+);
+
+always #5 clk = ~clk;
+
+initial
+begin
+
+clk = 0;
+
+uut.memory[0] = 8'd50;
+
+#100;
+
+$finish;
+
+end
+
+endmodule
