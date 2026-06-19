@@ -67,38 +67,7 @@ LOAD Address Calculation
 Purpose:
 • Store result into destination register.
 Operations:
-Register[Destination] ← Result
-# Processor Architecture
-+------------+
-| Instruction|
-|  Memory    |
-+------------+
-       |
-       v
-+------------+
-| IF Stage   |
-+------------+
-       |
-       v
-+------------+
-| ID Stage   |
-+------------+
-       |
-       v
-+------------+
-| EX Stage   |
-+------------+
-       |
-       v
-+------------+
-| WB Stage   |
-+------------+
-       |
-       v
-+------------+
-| Register   |
-|   File     |
-+------------+
+Register[Destination]-Result
 # Instruction Format
 Opcode          Operation
 00               ADD
